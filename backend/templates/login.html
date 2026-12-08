@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentKZ — Кіру және Тіркелу</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-header .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a202c;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 8px;
+        }
+
+        .auth-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 24px;
+            background: #edf2f7;
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #3182ce;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #3182ce;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #2b6cb0;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+        .alert.error { background: #fed7d7; color: #9b2c2c; display: block; }
+        .alert.success { background: #c6f6d5; color: #22543d; display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Тіл ауыстырғыш селект -->
+    <div style="position: fixed; top: 15px; right: 20px; z-index: 9999;">
+        <select id="rentkz-lang-select" onchange="i18n.applyLanguage(this.value)" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e0; background: #ffffff; font-weight: 600; cursor: pointer;">
+            <option value="kk">🇰🇿 Қазақша</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+        </select>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="/" class="logo">Renthub</a>
+            <p data-i18n="subtitle">Жылжымайтын мүлік платформасы</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" type="button" onclick="switchTab('login')" data-i18n="loginTab">Кіру</button>
+            <button class="tab-btn" type="button" onclick="switchTab('register')" data-i18n="registerTab">Тіркелу</button>
+        </div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <!-- Кіру Формасы -->
+        <form id="loginForm" class="form-container active" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label data-i18n="emailLabel">Email пошта</label>
+                <input type="email" id="loginEmail" required value="landlord@rent.kz">
+            </div>
+            <div class="form-group">
+                <label data-i18n="passLabel">Құпия сөз</label>
+                <input type="password" id="loginPassword" required value="123456">
+            </div>
+            <button type="submit" class="submit-btn" data-i18n="loginBtn">Кіру</button>
+        </form>
+
+        <!-- Тіркелу Формасы -->
+        <form id="registerForm" class="form-container" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label data-i18n="nameLabel">Аты-жөніңіз</label>
+                <input type="text" id="regName" placeholder="Айбек" required>
+            </div>
+            <div class="form-group">
+                <label data-i18n="emailLabel">Email пошта</label>
+                <input type="email" id="regEmail" placeholder="example@mail.kz" required>
+            </div>
+            <div class="form-group">
+                <label data-i18n="passLabel">Құпия сөз</label>
+                <input type="password" id="regPassword" placeholder="******" required>
+            </div>
+            <div class="form-group">
+                <label data-i18n="roleLabel">Рөліңіз</label>
+                <select id="regRole">
+                    <option value="TENANT" data-i18n="tenantOption">Tenant (Жалға алушы)</option>
+                    <option value="LANDLORD" data-i18n="landlordOption">Landlord (Пәтер иесі)</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-btn" data-i18n="registerBtn">Тіркелу</button>
+        </form>
+    </div>
+
+    <script>
+        // Базаны инициализациялау
+        if (!localStorage.getItem('rentkz_users')) {
+            const initialUsers = [
+                { id: '1', email: 'landlord@rent.kz', password: '123456', role: 'LANDLORD', name: 'Арман Қожайын' },
+                { id: '2', email: 'tenant@rent.kz', password: '123456', role: 'TENANT', name: 'Айбек Жалға алушы' }
+            ];
+            localStorage.setItem('rentkz_users', JSON.stringify(initialUsers));
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.form-container').forEach(form => form.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+            document.getElementById('alertBox').style.display = 'none';
+        }
+
+        function showAlert(message, type) {
+            const box = document.getElementById('alertBox');
+            box.textContent = message;
+            box.className = `alert ${type}`;
+        }
+
+        // Кіру логикасы
+        function handleLogin(event) {
+            event.preventDefault();
+            try {
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value.trim();
+
+                const users = JSON.parse(localStorage.getItem('rentkz_users')) || [];
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    localStorage.setItem('rentkz_current_user', JSON.stringify(user));
+                    showAlert(`Сәтті кірдіңіз! Қош келдіңіз, ${user.name}`, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1000);
+                } else {
+                    showAlert('Email немесе құпия сөз қате!', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('Қате орын алды!', 'error');
+            }
+        }
+
+        // Тіркелу логикасы
+        function handleRegister(event) {
+            event.preventDefault();
+            try {
+                const name = document.getElementById('regName').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const password = document.getElementById('regPassword').value.trim();
+                const role = document.getElementById('regRole').value;
+
+                let users = JSON.parse(localStorage.getItem('rentkz_users')) || [];
+                
+                if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                    showAlert('Бұл email бұрын тіркелген!', 'error');
+                    return;
+                }
+
+                const newUser = { 
+                    id: Date.now().toString(), 
+                    name, 
+                    email, 
+                    password, 
+                    role 
+                };
+
+                users.push(newUser);
+                localStorage.setItem('rentkz_users', JSON.stringify(users));
+
+                showAlert('Тіркелу сәтті аяқталды! Енді кіріңіз.', 'success');
+                
+                document.getElementById('registerForm').reset();
+                setTimeout(() => {
+                    switchTab('login');
+                }, 1500);
+
+            } catch (err) {
+                console.error(err);
+                showAlert('Тіркеу кезінде жүйелік қате кетті!', 'error');
+            }
+        }
+    </script>
+    
+    <!-- Flask статикалық папкасы арқылы дұрыс жолмен қосу -->
+    <script src="/static/js/i18n.js"></script>
+    <script src="/static/js/logo.js"></script>
+</body>
+</html>

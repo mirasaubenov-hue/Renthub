@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title id="pageTitle">Renthub Мессенджері</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e5ddd5; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Жоғарғы навигация панелі */
+        .navbar { background: #075e54; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .navbar .logo { color: white; text-decoration: none; font-weight: 700; font-size: 20px; display: inline-flex; align-items: center; }
+        .nav-right { display: flex; align-items: center; gap: 12px; }
+        .nav-btn { color: white; text-decoration: none; font-weight: bold; font-size: 14px; background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 4px; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.3); }
+        .lang-switch { display: flex; gap: 5px; }
+        .lang-btn { background: none; border: 1px solid white; color: white; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .lang-btn.active, .lang-btn:hover { background: white; color: #075e54; font-weight: bold; }
+
+        /* Чат контейнері */
+        .chat-wrapper { flex: 1; display: flex; justify-content: center; align-items: center; padding: 15px; }
+        .chat-container { width: 100%; max-width: 600px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; height: 85vh; }
+        .chat-header { background: #128c7e; color: white; padding: 15px; font-size: 16px; font-weight: bold; text-align: center; }
+        .chat-box { flex: 1; padding: 15px; overflow-y: auto; background: #efeae2; display: flex; flex-direction: column; gap: 10px; }
+        
+        .message { max-width: 70%; padding: 10px 14px; border-radius: 8px; font-size: 14px; line-height: 1.4; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .message.incoming { background: #ffffff; align-self: flex-start; border-top-left-radius: 0; }
+        .message.outgoing { background: #dcf8c6; align-self: flex-end; border-top-right-radius: 0; }
+        .message .sender { font-size: 11px; color: #555; margin-bottom: 3px; font-weight: bold; }
+        .message .time { font-size: 10px; color: #999; text-align: right; margin-top: 4px; }
+        
+        .input-container { display: flex; padding: 12px; background: #f0f0f0; border-top: 1px solid #ddd; }
+        input[type="text"] { flex: 1; padding: 10px 15px; border: 1px solid #ccc; border-radius: 20px; outline: none; font-size: 14px; }
+        button.send-btn { background: #128c7e; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; margin-left: 8px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 16px; }
+        button.send-btn:hover { background: #075e54; }
+    </style>
+</head>
+<body>
+
+    <!-- Жоғарғы панель (Логотип, Сайтқа қайту және Тіл ауыстырғыш) -->
+    <div class="navbar">
+        <a href="/" class="logo">Renthub</a>
+        <div class="nav-right">
+            <a href="/" id="backHomeBtn" class="nav-btn">Сайтқа қайту</a>
+            <div class="lang-switch">
+                <button class="lang-btn active" onclick="setLanguage('kk', this)">KZ</button>
+                <button class="lang-btn" onclick="setLanguage('ru', this)">RU</button>
+                <button class="lang-btn" onclick="setLanguage('en', this)">EN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Чат бөлімі -->
+    <div class="chat-wrapper">
+        <div class="chat-container">
+            <div class="chat-header" id="chatHeaderTitle">Renthub Мессенджері</div>
+            
+            <div class="chat-box" id="chatBox"></div>
+
+            <div class="input-container">
+                <input type="text" id="msgInput" placeholder="Хабарлама жазыңыз..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMsg()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const conversationId = 1;
+        const currentUserId = 1;
+        let lastLoadedId = 0;
+
+        // Көптілділік сөздігі
+        const translations = {
+            kk: {
+                title: "Renthub Мессенджері",
+                home: "Сайтқа қайту",
+                placeholder: "Хабарлама жазыңыз...",
+                me: "Мен"
+            },
+            ru: {
+                title: "Мессенджер Renthub",
+                home: "На сайт",
+                placeholder: "Введите сообщение...",
+                me: "Я"
+            },
+            en: {
+                title: "Renthub Messenger",
+                home: "Back to Home",
+                placeholder: "Type a message...",
+                me: "Me"
+            }
+        };
+
+        let currentLang = 'kk';
+
+        function setLanguage(lang, btnEl) {
+            currentLang = lang;
+            document.getElementById('pageTitle').innerText = translations[lang].title;
+            document.getElementById('backHomeBtn').innerText = translations[lang].home;
+            document.getElementById('chatHeaderTitle').innerText = translations[lang].title;
+            document.getElementById('msgInput').placeholder = translations[lang].placeholder;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+        }
+
+        // Хабарламаларды алу (Polling)
+        async function fetchMessages() {
+            try {
+                const response = await fetch(`http://127.0.0.1:5000/api/stream/${conversationId}?last_id=${lastLoadedId}`);
+                const data = await response.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    const chatBox = document.getElementById('chatBox');
+                    
+                    data.forEach(msg => {
+                        if (msg.id > lastLoadedId) {
+                            lastLoadedId = msg.id;
+                            
+                            const isMe = msg.sender_id === currentUserId;
+                            const messageClass = isMe ? 'outgoing' : 'incoming';
+                            const timeStr = msg.timestamp ? msg.timestamp.substring(11, 16) : '';
+                            const senderName = isMe ? translations[currentLang].me : 'Қолданушы ' + msg.sender_id;
+
+                            const msgDiv = document.createElement('div');
+                            msgDiv.className = `message ${messageClass}`;
+                            msgDiv.innerHTML = `
+                                <div class="sender">${senderName}</div>
+                                <div>${msg.content}</div>
+                                <div class="time">${timeStr}</div>
+                            `;
+                            chatBox.appendChild(msgDiv);
+                        }
+                    });
+
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (err) {
+                console.error("Хабарламаларды алу қатесі:", err);
+            }
+        }
+
+        // Хабарлама жіберу
+        async function sendMsg() {
+            const input = document.getElementById('msgInput');
+            const content = input.value.trim();
+            if (!content) return;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        conversation_id: conversationId,
+                        sender_id: currentUserId,
+                        content: content
+                    })
+                });
+
+                if (response.ok) {
+                    input.value = '';
+                    fetchMessages();
+                } else {
+                    alert("Хабарлама жіберу қатесі!");
+                }
+            } catch (err) {
+                console.error("Connection error:", err);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMsg();
+            }
+        }
+
+        setInterval(fetchMessages, 1000);
+        fetchMessages();
+    </script>
+    <script src="/static/js/logo.js"></script>
+    <script src="/static/js/notifications.js?v=13"></script>
+
+</body>
+</html>

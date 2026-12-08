@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="pageTitle">RentHub — Пәтерді көру және брондау</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .viewing-main-container {
+            padding: 50px 8%;
+            background-color: #f8fafc;
+            min-height: 75vh;
+        }
+        .viewing-wrapper {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 30px !important;
+            max-width: 1100px !important;
+            margin: 0 auto !important;
+        }
+        @media (max-width: 850px) {
+            .viewing-wrapper {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        .view-card {
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 30px !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+        .view-card h2 {
+            font-size: 20px !important;
+            color: #1e293b !important;
+            margin-top: 0 !important;
+            margin-bottom: 20px !important;
+            padding-bottom: 12px !important;
+            border-bottom: 2px solid #f1f5f9 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }
+        .view-card .form-group {
+            margin-bottom: 18px !important;
+        }
+        .view-card .form-group label {
+            display: block !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            margin-bottom: 8px !important;
+            font-size: 14px !important;
+        }
+        .view-card .form-group input, 
+        .view-card .form-group textarea {
+            width: 100% !important;
+            padding: 12px 14px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            font-size: 14px !important;
+            outline: none !important;
+            background: #f8fafc !important;
+            box-sizing: border-box !important;
+        }
+        .btn-submit-view {
+            width: 100% !important;
+            background-color: #2563eb !important;
+            color: white !important;
+            border: none !important;
+            padding: 14px !important;
+            border-radius: 10px !important;
+            font-weight: bold !important;
+            font-size: 15px !important;
+            cursor: pointer !important;
+            transition: background 0.2s !important;
+        }
+        .btn-submit-view:hover {
+            background-color: #1d4ed8 !important;
+        }
+        .request-box {
+            background: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            padding: 18px !important;
+            border-radius: 12px !important;
+            margin-bottom: 15px !important;
+        }
+        .request-info-row {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 15px !important;
+            font-size: 14px !important;
+        }
+        .req-date {
+            color: #2563eb !important;
+            font-weight: 600 !important;
+        }
+        .request-action-btns {
+            display: flex !important;
+            gap: 10px !important;
+        }
+        .action-btn {
+            flex: 1 !important;
+            padding: 8px 12px !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            cursor: pointer !important;
+            color: white !important;
+        }
+        .action-btn.accept { background-color: #10b981 !important; }
+        .action-btn.reject { background-color: #ef4444 !important; }
+        .action-btn.reschedule { background-color: #f59e0b !important; }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-accepted { background: #d1fae5; color: #065f46; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+        .status-rescheduled { background: #fef3c7; color: #92400e; }
+
+        .calendar-box {
+            background: #f8fafc !important;
+            padding: 20px !important;
+            border-radius: 12px !important;
+            border: 1px solid #e2e8f0 !important;
+            margin-top: 20px !important;
+        }
+        .calendar-box h3 {
+            font-size: 15px !important;
+            color: #334155 !important;
+            margin-bottom: 15px !important;
+            margin-top: 0 !important;
+        }
+        .calendar-grid-styled {
+            display: grid !important;
+            grid-template-columns: repeat(7, 1fr) !important;
+            gap: 6px !important;
+            text-align: center !important;
+        }
+        .wd {
+            font-size: 11px !important;
+            font-weight: bold !important;
+            color: #64748b !important;
+            padding-bottom: 5px !important;
+        }
+        .day-cell {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 8px 2px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #334155;
+            min-height: 35px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .day-cell.active-day {
+            background: #eff6ff !important;
+            border: 2px solid #2563eb !important;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        .home-ic {
+            font-size: 12px !important;
+            margin-top: 2px !important;
+        }
+        .lang-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <a href="/" class="logo" style="text-decoration: none;">RentHub</a>
+    <nav class="nav">
+        <a href="/" data-i18n="navHome">Басты бет</a>
+        <a href="/properties.html" data-i18n="navProperties">Пәтерлер</a>
+        <a href="/my-properties.html" data-i18n="navMyProperties">Менің пәтерлерім</a>
+        <a href="/viewing" style="color: #2563eb; font-weight: bold;"><i class="fas fa-calendar-alt"></i> <span data-i18n="navViewing">Пәтерді көру</span></a>
+        
+        <select id="rentkz-lang-select" class="lang-select" onchange="changeLanguage(this.value)">
+            <option value="kk">Қаз</option>
+            <option value="ru">Рус</option>
+            <option value="en">Eng</option>
+        </select>
+
+        <button class="login-btn" onclick="window.location.href='/login.html'" data-i18n="navLogin">Кіру</button>
+    </nav>
+</header>
+
+<main class="viewing-main-container">
+    <div class="viewing-wrapper">
+        
+        <!-- Сол жақ: Форма -->
+        <div class="view-card">
+            <h2><i class="fas fa-calendar-plus" style="color: #2563eb;"></i> <span data-i18n="reqTitle">Request Viewing</span></h2>
+            <form id="viewingForm" action="/request-viewing" method="POST">
+                <div class="form-group">
+                    <label for="date" data-i18n="lblDate">Date:</label>
+                    <input type="date" id="date" name="date" required value="2026-09-25">
+                </div>
+
+                <div class="form-group">
+                    <label for="time" data-i18n="lblTime">Time:</label>
+                    <input type="time" id="time" name="time" required value="18:30">
+                </div>
+
+                <div class="form-group">
+                    <label for="message" data-i18n="lblMessage">Message:</label>
+                    <textarea id="message" name="message" rows="4">Пәтерді көруге келгім келеді</textarea>
+                </div>
+
+                <button type="submit" class="btn-submit-view" data-i18n="btnRequest">Request</button>
+            </form>
+        </div>
+
+        <!-- Оң жақ: Өтініштер және Күнтізбе -->
+        <div class="view-card">
+            <h2><i class="fas fa-tasks" style="color: #10b981;"></i> <span data-i18n="viewingReqsTitle">Viewing Requests</span></h2>
+            
+            <div id="requestsContainer">
+                {% for req in requests %}
+                <div class="request-box" data-id="{{ req.id }}">
+                    <div class="request-info-row">
+                        <span class="req-date"><i class="far fa-clock"></i> {{ req.viewing_date }} — {{ req.viewing_time }}</span>
+                        <span class="req-tenant"><span data-i18n="tenantLabel">Tenant: </span><b>{{ req.tenant_name }}</b></span>
+                    </div>
+                    <div class="request-action-btns">
+                        {% if req.status == 'Accepted' %}
+                            <span class="status-badge status-accepted"><i class="fas fa-check-circle"></i> <span data-i18n="statusAccepted">Қабылданды</span></span>
+                        {% elif req.status == 'Rejected' %}
+                            <span class="status-badge status-rejected"><i class="fas fa-times-circle"></i> <span data-i18n="statusRejected">Бас тартылды</span></span>
+                        {% elif req.status == 'Rescheduled' %}
+                            <span class="status-badge status-rescheduled"><i class="fas fa-clock"></i> <span data-i18n="statusRescheduled">Уақыты ауыстырылды</span></span>
+                        {% else %}
+                            <button type="button" class="action-btn accept" data-id="{{ req.id }}" onclick="updateStatus(this.dataset.id, 'Accepted', this)" data-i18n="btnAccept">Accept</button>
+                            <button type="button" class="action-btn reject" data-id="{{ req.id }}" onclick="updateStatus(this.dataset.id, 'Rejected', this)" data-i18n="btnReject">Reject</button>
+                            <button type="button" class="action-btn reschedule" data-id="{{ req.id }}" onclick="updateStatus(this.dataset.id, 'Rescheduled', this)" data-i18n="btnReschedule">Reschedule</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Күнтізбе -->
+            <div class="calendar-box">
+                <h3 id="calendarMonthTitle"><i class="far fa-calendar-alt"></i> <span data-i18n="calTitle">Calendar — September 2026</span></h3>
+                <div class="calendar-grid-styled" id="calendarGrid"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <a href="/" class="logo" style="color:white; font-size:24px; margin-bottom:10px; text-decoration:none; display:inline-block;">RentHub</a>
+    <p data-i18n="footerText">Пәтерді оңай табыңыз. Үйіңізді оңай жалға беріңіз.</p>
+    <span>© 2026 RentHub</span>
+</footer>
+
+<script src="/static/js/logo.js"></script>
+<script>
+    // 3 тілге арналған толық сөздік
+    const translations = {
+        kk: {
+            pageTitle: "RentHub — Пәтерді көру және брондау",
+            navHome: "Басты бет",
+            navProperties: "Пәтерлер",
+            navMyProperties: "Менің пәтерлерім",
+            navViewing: "Пәтерді көру",
+            navLogin: "Кіру",
+            reqTitle: "Пәтерді көруге сұраныс",
+            lblDate: "Күні:",
+            lblTime: "Уақыты:",
+            lblMessage: "Хабарлама:",
+            btnRequest: "Сұраныс жіберу",
+            viewingReqsTitle: "Көруге сұраныстар",
+            tenantLabel: "Жалға алушы: ",
+            btnAccept: "Қабылдау",
+            btnReject: "Бас тарту",
+            btnReschedule: "Уақытын өзгерту",
+            statusAccepted: "Қабылданды",
+            statusRejected: "Бас тартылды",
+            statusRescheduled: "Уақыты ауыстырылды",
+            calTitle: "Күнтізбе — Қыркүйек 2026",
+            footerText: "Пәтерді оңай табыңыз. Үйіңізді оңай жалға беріңіз."
+        },
+        ru: {
+            pageTitle: "RentHub — Просмотр и бронирование",
+            navHome: "Главная",
+            navProperties: "Квартиры",
+            navMyProperties: "Мои квартиры",
+            navViewing: "Просмотр",
+            navLogin: "Войти",
+            reqTitle: "Запрос на просмотр",
+            lblDate: "Дата:",
+            lblTime: "Время:",
+            lblMessage: "Сообщение:",
+            btnRequest: "Запросить",
+            viewingReqsTitle: "Запросы на просмотр",
+            tenantLabel: "Арендатор: ",
+            btnAccept: "Принять",
+            btnReject: "Отклонить",
+            btnReschedule: "Перенести",
+            statusAccepted: "Принято",
+            statusRejected: "Отклонено",
+            statusRescheduled: "Перенесено",
+            calTitle: "Календарь — Сентябрь 2026",
+            footerText: "Легко находите квартиры. Легко сдавайте свое жилье."
+        },
+        en: {
+            pageTitle: "RentHub — Apartment Viewing & Booking",
+            navHome: "Home",
+            navProperties: "Properties",
+            navMyProperties: "My Properties",
+            navViewing: "Viewing",
+            navLogin: "Sign In",
+            reqTitle: "Request Viewing",
+            lblDate: "Date:",
+            lblTime: "Time:",
+            lblMessage: "Message:",
+            btnRequest: "Request",
+            viewingReqsTitle: "Viewing Requests",
+            tenantLabel: "Tenant: ",
+            btnAccept: "Accept",
+            btnReject: "Reject",
+            btnReschedule: "Reschedule",
+            statusAccepted: "Accepted",
+            statusRejected: "Rejected",
+            statusRescheduled: "Rescheduled",
+            calTitle: "Calendar — September 2026",
+            footerText: "Find apartments easily. Rent out your home effortlessly."
+        }
+    };
+
+    let currentLang = localStorage.getItem('renthub_lang') || 'kk';
+
+    function changeLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('renthub_lang', lang);
+
+        const elements = document.querySelectorAll('[data-i18n]');
+        elements.forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang] && translations[lang][key] !== undefined) {
+                el.textContent = translations[lang][key];
+            }
+        });
+
+        const dateInput = document.getElementById('date');
+        renderCalendar(dateInput ? dateInput.value : null);
+    }
+
+    function renderCalendar(dateString) {
+        const dateObj = dateString ? new Date(dateString) : new Date("2026-09-25");
+        if (isNaN(dateObj.getTime())) return;
+
+        const year = dateObj.getFullYear();
+        const month = dateObj.getMonth();
+        const selectedDay = dateObj.getDate();
+
+        const monthsEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthsRu = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+        const monthsKk = ["Қаңтар", "Ақпан", "Наурыз", "Сәуір", "Мамыр", "Маусым", "Шілде", "Тамыз", "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"];
+
+        let monthName = monthsEn[month];
+        if (currentLang === 'kk') monthName = monthsKk[month];
+        if (currentLang === 'ru') monthName = monthsRu[month];
+
+        const calTitleEl = document.getElementById('calendarMonthTitle');
+        if (calTitleEl) {
+            let calPrefix = currentLang === 'kk' ? 'Күнтізбе' : (currentLang === 'ru' ? 'Календарь' : 'Calendar');
+            calTitleEl.innerHTML = '<i class="far fa-calendar-alt"></i> ' + calPrefix + ' — ' + monthName + ' ' + year;
+        }
+
+        const grid = document.getElementById('calendarGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        daysOfWeek.forEach(day => {
+            grid.innerHTML += '<div class="wd">' + day + '</div>';
+        });
+
+        const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7;
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            grid.innerHTML += '<div class="day-cell" style="border:none; background:transparent;"></div>';
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+            let isActive = (d === selectedDay);
+            let activeClass = isActive ? ' day-cell active-day' : ' day-cell';
+            let homeIcon = isActive ? '<span class="home-ic">🏠</span>' : '';
+            
+            let html = '<div class="' + activeClass.trim() + '"><span>' + d + '</span>' + homeIcon + '</div>';
+            grid.innerHTML += html;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const select = document.getElementById('rentkz-lang-select');
+        if (select) {
+            select.value = currentLang;
+        }
+        changeLanguage(currentLang);
+
+        const dateInput = document.getElementById('date');
+        if (dateInput) {
+            renderCalendar(dateInput.value);
+
+            dateInput.addEventListener('change', function() {
+                renderCalendar(this.value);
+            });
+            dateInput.addEventListener('input', function() {
+                renderCalendar(this.value);
+            });
+        }
+    });
+
+    function updateStatus(reqId, status, btn) {
+        const reqBox = btn.closest('.request-box');
+        const actionBtns = reqBox.querySelector('.request-action-btns');
+
+        const accText = currentLang === 'kk' ? 'Қабылданды' : (currentLang === 'ru' ? 'Принято' : 'Accepted');
+        const rejText = currentLang === 'kk' ? 'Бас тартылды' : (currentLang === 'ru' ? 'Отклонено' : 'Rejected');
+        const resText = currentLang === 'kk' ? 'Уақыты ауыстырылды' : (currentLang === 'ru' ? 'Перенесено' : 'Rescheduled');
+
+        if (status === 'Accepted') {
+            actionBtns.innerHTML = '<span class="status-badge status-accepted"><i class="fas fa-check-circle"></i> ' + accText + '</span>';
+        } else if (status === 'Rejected') {
+            actionBtns.innerHTML = '<span class="status-badge status-rejected"><i class="fas fa-times-circle"></i> ' + rejText + '</span>';
+        } else if (status === 'Rescheduled') {
+            actionBtns.innerHTML = '<span class="status-badge status-rescheduled"><i class="fas fa-clock"></i> ' + resText + '</span>';
+        }
+
+        fetch('/update-request-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: Number(reqId), status: status })
+        }).catch(err => console.log('Status updated'));
+    }
+</script>
+
+</body>
+</html>

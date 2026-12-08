@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Түбіртек #{{ tx.transaction_code }}</title>
+    <style>
+        .receipt-box { max-width: 450px; margin: 50px auto; padding: 25px; border: 2px dashed #333; font-family: monospace; }
+        .center { text-align: center; }
+        .logo { justify-content: center; display: flex; align-items: center; margin-top: 0; }
+        .row { display: flex; justify-content: space-between; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="receipt-box">
+        <h2 class="center logo">RENTHUB RECEIPT</h2>
+        <p class="center">Ресми төлем түбіртегі</p>
+        <hr>
+        <div class="row"><span>Чек нөмірі:</span> <strong>#{{ tx.transaction_code }}</strong></div>
+        <div class="row"><span>Transaction ID:</span> <small>{{ tx.transaction_uuid }}</small></div>
+        <div class="row"><span>Төлем түрі:</span> <span>{{ tx.payment_type }}</span></div>
+        <div class="row"><span>Сомасы:</span> <strong>{{ "{:,}".format(tx.amount).replace(',', ' ') }} ₸</strong></div>
+        <div class="row"><span>Статус:</span> <strong>{{ tx.status }}</strong></div>
+        <div class="row"><span>Уақыты:</span> <span>{{ tx.created_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+        <hr>
+        <p class="center"><button onclick="window.print()">🖨️ Басып шығару</button> | <a href="/payments">Артқа қайту</a></p>
+    </div>
+
+    <script src="/static/js/logo.js"></script>
+</body>
+</html>

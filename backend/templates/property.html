@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="propDetailPageTitle">Пәтер туралы — RentHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* Modal стилдері */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; 
+            padding: 20px;
+            border: 1px solid #888;
+            width: 500px;
+            max-width: 90%;
+            border-radius: 8px;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover { color: black; }
+        .form-group-modal {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group-modal label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .form-group-modal input, .form-group-modal textarea {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .apply-submit-btn {
+            background-color: #128c7e;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .apply-submit-btn:hover { background-color: #0e6d63; }
+        .apply-trigger-btn {
+            background-color: #128c7e;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .apply-trigger-btn:hover { background-color: #0e6d63; }
+    </style>
+</head>
+
+<body>
+<!-- Қолмен қосылатын тіл таңдау менюі -->
+<div style="position: fixed; top: 15px; right: 20px; z-index: 9999;">
+    <select id="rentkz-lang-select" onchange="i18n.applyLanguage(this.value)" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e0; background: #ffffff; font-weight: 600; cursor: pointer;">
+        <option value="kk">🇰🇿 Қазақша</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="en">🇬🇧 English</option>
+    </select>
+</div>
+
+<header class="header">
+    <a href="/" class="logo" style="text-decoration: none;">
+        RentHub
+    </a>
+
+    <nav class="nav">
+        <a href="/" data-i18n="navHome">Басты бет</a>
+        <a href="/properties.html" data-i18n="navProperties">Пәтерлер</a>
+        <a href="#" data-i18n="navAbout">Біз туралы</a>
+
+        <button class="login-btn" onclick="window.location.href='/login.html'" data-i18n="navLogin">
+            Кіру
+        </button>
+    </nav>
+</header>
+
+<main class="property-detail-page">
+    <div id="propertyDetail">
+        <div class="loading-state" data-i18n="loadingPropDetail">
+            Пәтер ақпараты жүктелуде...
+        </div>
+    </div>
+    
+    <!-- Пәтерге өтінім беру батырмасы -->
+    <div style="margin-top: 20px; text-align: center;">
+        <button class="apply-trigger-btn" onclick="openApplicationModalFromURL()" data-i18n="btnApplyApartment">Apply for Apartment</button>
+    </div>
+</main>
+
+<!-- 11-АПТА: ӨТІНІМ ЖӘНЕ ҚҰЖАТТАР ЖҮКТЕУ МОДАЛЬДІ ТЕРЕЗЕСІ -->
+<div id="applicationModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeApplicationModal()">&times;</span>
+        <h2 style="margin-bottom: 15px;" data-i18n="applyModalTitle">Apply for Apartment</h2>
+        <form id="rentalApplicationForm" enctype="multipart/form-data">
+            <input type="hidden" id="modalPropertyId" name="property_id">
+            
+            <div class="form-group-modal">
+                <label data-i18n="lblEmployment">Employment Status:</label>
+                <input type="text" name="employment" required placeholder="e.g. Software Engineer">
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblIncome">Monthly Income ($ / ₸):</label>
+                <input type="number" step="0.01" name="income" required placeholder="250000">
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblMoveInDate">Move-in Date:</label>
+                <input type="date" name="move_in_date" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblNumTenants">Number of Tenants:</label>
+                <input type="number" name="num_tenants" min="1" value="1" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblPets">Pets Info:</label>
+                <input type="text" name="pets" placeholder="e.g. None / 1 Cat">
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblMessage">Message to Landlord:</label>
+                <textarea name="message" rows="2" placeholder="Hello, I am interested..."></textarea>
+            </div>
+
+            <h4 style="margin: 10px 0 5px 0; border-bottom: 1px solid #ddd; padding-bottom: 3px;" data-i18n="lblDocsUpload">Documents Upload</h4>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblDocId">ID / Passport:</label>
+                <input type="file" name="id" accept=".pdf,.png,.jpg,.jpeg" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblDocIncome">Income Proof:</label>
+                <input type="file" name="income_proof" accept=".pdf,.png,.jpg,.jpeg" required>
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblDocAgreement">Rental Agreement (Optional):</label>
+                <input type="file" name="rental_agreement" accept=".pdf,.docx,.jpg">
+            </div>
+
+            <div class="form-group-modal">
+                <label data-i18n="lblDocOther">Other Documents:</label>
+                <input type="file" name="other" accept=".pdf,.png,.jpg,.jpeg">
+            </div>
+
+            <button type="submit" class="apply-submit-btn" data-i18n="btnSubmitApp">Submit Application</button>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <p data-i18n="footerText">
+        Пәтерді оңай табыңыз. Үйіңізді оңай жалға беріңіз.
+    </p>
+    <p>© 2026 RentHub</p>
+</footer>
+
+<script src="/static/js/property.js"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/logo.js"></script>
+
+<script>
+    function getPropertyIdFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('id') || '1'; 
+    }
+
+    function openApplicationModalFromURL() {
+        const propId = getPropertyIdFromURL();
+        openApplicationModal(propId);
+    }
+
+    function openApplicationModal(propertyId) {
+        document.getElementById('modalPropertyId').value = propertyId;
+        document.getElementById('applicationModal').style.display = 'block';
+    }
+
+    function closeApplicationModal() {
+        document.getElementById('applicationModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+        let modal = document.getElementById('applicationModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    document.getElementById('rentalApplicationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        try {
+            const response = await fetch('/api/applications', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                alert('Application submitted successfully!');
+                closeApplicationModal();
+                this.reset();
+            } else {
+                alert('Error: ' + (result.message || 'Unknown error'));
+            }
+        } catch (err) {
+            console.error('Fetch error:', err);
+            alert('Server connection error.');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title id="adminPageTitle">Renthub — Әкімшілік панель</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .lang-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .admin-lang-btn {
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .admin-lang-btn:hover {
+            background: #e2e8f0;
+        }
+        .admin-lang-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .brand-title {
+            margin-top: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-layout" style="display: flex; min-height: 100vh;">
+    <!-- Бүйірлік мәзір -->
+    <aside style="width: 240px; background: #1e293b; color: white; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+            <h2 id="sidebarTitle" class="logo brand-title">Renthub Админ</h2>
+            <ul style="list-style: none; padding: 0; line-height: 2.5;">
+                <li><a href="#" id="navAnalytics" onclick="loadTab('analytics'); return false;" style="color: #e2e8f0; text-decoration: none;">📊 Басқару тақтасы және аналитика</a></li>
+                <li><a href="#" id="navUsers" onclick="loadTab('users'); return false;" style="color: #e2e8f0; text-decoration: none;">👥 Қолданушылар</a></li>
+                <li><a href="#" id="navProperties" onclick="loadTab('properties'); return false;" style="color: #e2e8f0; text-decoration: none;">🏠 Пәтерлер (Модерация)</a></li>
+                <li><a href="#" id="navApplications" onclick="loadTab('applications'); return false;" style="color: #e2e8f0; text-decoration: none;">📄 Өтінімдер</a></li>
+                <li><a href="#" id="navReports" onclick="loadTab('reports'); return false;" style="color: #e2e8f0; text-decoration: none;">🚩 Шағымдар</a></li>
+                <li><a href="#" id="navReviews" onclick="loadTab('reviews'); return false;" style="color: #e2e8f0; text-decoration: none;">⭐ Пікірлер</a></li>
+                <li><a href="#" id="navPayments" onclick="loadTab('payments'); return false;" style="color: #e2e8f0; text-decoration: none;">💳 Төлемдер</a></li>
+                <li><a href="#" id="navMessages" onclick="loadTab('messages'); return false;" style="color: #e2e8f0; text-decoration: none;">💬 Хабарламалар</a></li>
+            </ul>
+        </div>
+
+        <!-- Басты бетке қайту батырмасы -->
+        <div style="padding-top: 20px; border-top: 1px solid #334155;">
+            <a href="/" id="backHomeLink" style="
+                display: block;
+                text-align: center;
+                background: #2563eb;
+                color: #ffffff;
+                padding: 10px 14px;
+                border-radius: 8px;
+                text-decoration: none;
+                font-weight: 600;
+            ">🏠 Басты бетке қайту</a>
+        </div>
+    </aside>
+
+    <!-- Негізгі бөлім -->
+    <main style="flex: 1; padding: 30px; background: #f8fafc;">
+        <!-- Тіл ауыстыру панелі -->
+        <div class="lang-bar">
+            <button type="button" class="admin-lang-btn" data-lang="kk" onclick="setAdminLanguage('kk')">🇰🇿 Қазақша</button>
+            <button type="button" class="admin-lang-btn" data-lang="ru" onclick="setAdminLanguage('ru')">🇷🇺 Русский</button>
+            <button type="button" class="admin-lang-btn" data-lang="en" onclick="setAdminLanguage('en')">🇬🇧 English</button>
+        </div>
+
+        <div id="admin-content">
+            <!-- JS арқылы кестелер мен көрсеткіш карталар жүктеледі -->
+        </div>
+    </main>
+</div>
+
+<script>
+    const adminTranslations = {
+        kk: {
+            pageTitle: "Renthub — Әкімшілік панель",
+            sidebarTitle: "Renthub Админ",
+            analytics: "📊 Басқару тақтасы және аналитика",
+            users: "👥 Қолданушылар",
+            properties: "🏠 Пәтерлер (Модерация)",
+            applications: "📄 Өтінімдер",
+            reports: "🚩 Шағымдар",
+            reviews: "⭐ Пікірлер",
+            payments: "💳 Төлемдер",
+            messages: "💬 Хабарламалар",
+            backHome: "🏠 Басты бетке қайту"
+        },
+        ru: {
+            pageTitle: "Renthub — Панель администратора",
+            sidebarTitle: "Renthub Админ",
+            analytics: "📊 Дашборд и аналитика",
+            users: "👥 Пользователи",
+            properties: "🏠 Объекты (Модерация)",
+            applications: "📄 Заявки",
+            reports: "🚩 Жалобы",
+            reviews: "⭐ Отзывы",
+            payments: "💳 Платежи",
+            messages: "💬 Сообщения",
+            backHome: "🏠 На главную"
+        },
+        en: {
+            pageTitle: "Renthub — Admin Panel",
+            sidebarTitle: "Renthub Admin",
+            analytics: "📊 Dashboard & Analytics",
+            users: "👥 Users",
+            properties: "🏠 Properties (Moderation)",
+            applications: "📄 Applications",
+            reports: "🚩 Reports",
+            reviews: "⭐ Reviews",
+            payments: "💳 Payments",
+            messages: "💬 Messages",
+            backHome: "🏠 Back to Home"
+        }
+    };
+
+    let currentAdminTab = 'analytics';
+
+    function setAdminLanguage(lang) {
+        const dict = adminTranslations[lang] || adminTranslations.kk;
+        window.adminLang = lang;
+        localStorage.setItem('adminLang', lang);
+        document.documentElement.lang = lang;
+
+        document.getElementById('adminPageTitle').innerText = dict.pageTitle;
+        document.getElementById('sidebarTitle').innerText = dict.sidebarTitle;
+        document.getElementById('navAnalytics').innerText = dict.analytics;
+        document.getElementById('navUsers').innerText = dict.users;
+        document.getElementById('navProperties').innerText = dict.properties;
+        document.getElementById('navApplications').innerText = dict.applications;
+        document.getElementById('navReports').innerText = dict.reports;
+        document.getElementById('navReviews').innerText = dict.reviews;
+        document.getElementById('navPayments').innerText = dict.payments;
+        document.getElementById('navMessages').innerText = dict.messages;
+        document.getElementById('backHomeLink').innerText = dict.backHome;
+
+        document.querySelectorAll('.admin-lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+
+        if (typeof window.loadTab === 'function') {
+            window.loadTab(currentAdminTab);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedLang = localStorage.getItem('adminLang') || 'kk';
+        setAdminLanguage(savedLang);
+    });
+</script>
+<script src="/static/js/logo.js"></script>
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

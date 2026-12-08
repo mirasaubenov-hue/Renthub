@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="propPageTitle">Пәтерлер — RentHub</title>
+    <!-- Flask статикалық папкасы арқылы стильді қосу -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+<header class="header">
+    <a href="/" class="logo" style="text-decoration: none;">
+        RentHub
+    </a>
+
+    <nav class="nav">
+        <a href="/" data-i18n="navHome">Басты бет</a>
+        <a href="/properties.html" data-i18n="navProperties">Пәтерлер</a>
+        <a href="/my-properties.html" data-i18n="navMyProperties">Менің пәтерлерім</a>
+        <!-- 💳 Төлемдер бетіне өтетін сілтеме қосылды -->
+        <a href="/payments" style="color: #28a745; font-weight: bold;">💳 Төлемдер</a>
+        <!-- Хабарламалар батырмасы -->
+        <a href="/messages.html" class="nav-messages" style="color: #128c7e; font-weight: bold;" data-i18n="navMessages">💬 Хабарламалар</a>
+        <a href="#" data-i18n="navAbout">Біз туралы</a>
+        <button class="login-btn" onclick="window.location.href='/my-properties.html'" data-i18n="navLogin">Кіру</button>
+        
+        <!-- Тіл таңдау менюі -->
+        <select id="rentkz-lang-select" onchange="i18n.applyLanguage(this.value)" class="lang-select">
+            <option value="kk">🇰🇿 Қазақша</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+        </select>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="page-header">
+        <h1 data-i18n="allPropsTitle">Барлық пәтерлер</h1>
+        <p data-i18n="allPropsSubtitle">Өзіңізге қолайлы пәтерді таңдаңыз</p>
+    </section>
+
+    <!-- ФИЛЬТРЛЕР -->
+    <section class="filters">
+        <div class="filter-group">
+            <label for="cityFilter" data-i18n="lblCity">Қала</label>
+            <select id="cityFilter">
+                <option value="" data-i18n="optAllCities">Барлық қалалар</option>
+                <option value="Алматы" data-i18n="optAlmaty">Алматы</option>
+                <option value="Астана" data-i18n="optAstana">Астана</option>
+                <option value="Шымкент" data-i18n="optShymkent">Шымкент</option>
+                <option value="Қарағанды" data-i18n="optKaraganda">Қарағанды</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="minPrice" data-i18n="filterMinPrice">Баға минимум</label>
+            <input type="number" id="minPrice" placeholder="100000">
+        </div>
+
+        <div class="filter-group">
+            <label for="maxPrice" data-i18n="filterMaxPrice">Баға максимум</label>
+            <input type="number" id="maxPrice" placeholder="500000">
+        </div>
+
+        <div class="filter-group">
+            <label for="roomsFilter" data-i18n="lblRooms">Бөлме саны</label>
+            <select id="roomsFilter">
+                <option value="" data-i18n="optAllRooms">Барлығы</option>
+                <option value="1" data-i18n="opt1Room">1 бөлме</option>
+                <option value="2" data-i18n="opt2Rooms">2 бөлме</option>
+                <option value="3" data-i18n="opt3Rooms">3 бөлме</option>
+                <option value="4" data-i18n="opt4Rooms">4 бөлме</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="minArea" data-i18n="filterMinArea">Аудан мин.</label>
+            <input type="number" id="minArea" placeholder="30">
+        </div>
+
+        <div class="filter-group">
+            <label for="maxArea" data-i18n="filterMaxArea">Аудан макс.</label>
+            <input type="number" id="maxArea" placeholder="200">
+        </div>
+
+        <div class="filter-group">
+            <label for="furnishedFilter" data-i18n="filterFurnished">Жиһаз</label>
+            <select id="furnishedFilter">
+                <option value="" data-i18n="optAll">Барлығы</option>
+                <option value="1" data-i18n="optYes">Бар</option>
+                <option value="0" data-i18n="optNo">Жоқ</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="petsFilter" data-i18n="filterPets">Жануарлар</label>
+            <select id="petsFilter">
+                <option value="" data-i18n="optAll">Барлығы</option>
+                <option value="1" data-i18n="optAllowed">Болады</option>
+                <option value="0" data-i18n="optNotAllowed">Болмайды</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="parkingFilter" data-i18n="filterParking">Паркинг</label>
+            <select id="parkingFilter">
+                <option value="" data-i18n="optAll">Барлығы</option>
+                <option value="1" data-i18n="optYes">Бар</option>
+                <option value="0" data-i18n="optNo">Жоқ</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="wifiFilter" data-i18n="filterWifi">Wi-Fi</label>
+            <select id="wifiFilter">
+                <option value="" data-i18n="optAll">Барлығы</option>
+                <option value="1" data-i18n="optYes">Бар</option>
+                <option value="0" data-i18n="optNo">Жоқ</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="balconyFilter" data-i18n="filterBalcony">Балкон</label>
+            <select id="balconyFilter">
+                <option value="" data-i18n="optAll">Барлығы</option>
+                <option value="1" data-i18n="optYes">Бар</option>
+                <option value="0" data-i18n="optNo">Жоқ</option>
+            </select>
+        </div>
+
+        <div class="filter-buttons">
+            <button id="searchButton" class="search-button" data-i18n="btnSearch">Іздеу</button>
+            <button id="saveSearchButton" type="button" class="search-button" style="background: #2563eb; color: white;" onclick="saveCurrentSearch()">💾 Іздеуді сақтау</button>
+            <button id="resetButton" class="reset-button" data-i18n="btnReset">Тазалау</button>
+        </div>
+    </section>
+
+    <!-- НӘТИЖЕ ЖӘНЕ СҰРЫПТАУ -->
+    <div class="results-header">
+        <p id="resultCount" data-i18n="resultCountText">Пәтерлер: 0</p>
+
+        <select id="sortSelect">
+            <option value="newest" data-i18n="sortNewest">Жаңалары</option>
+            <option value="price-low" data-i18n="sortPriceLow">Бағасы төменнен</option>
+            <option value="price-high" data-i18n="sortPriceHigh">Бағасы жоғарыдан</option>
+            <option value="area-high" data-i18n="sortAreaHigh">Ауданы үлкеннен</option>
+            <option value="area-low" data-i18n="sortAreaLow">Ауданы кішіден</option>
+        </select>
+    </div>
+
+    <!-- ПӘТЕРЛЕР + КАРТА -->
+    <div class="marketplace-layout">
+        <div class="properties-section">
+            <div class="property-list" id="propertyList"></div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+        <div class="map-section">
+            <div id="map"></div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <p data-i18n="footerText">
+        Пәтерді оңай табыңыз.
+        Үйіңізді оңай жалға беріңіз.
+    </p>
+    <p>© 2026 RentHub</p>
+</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Тікелей абсолютті жол арқылы JS қосу -->
+<script src="/static/js/properties.js"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/logo.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="homePageTitle">RentHub — Пәтер жалдау</title>
+    <!-- Flask статикалық папкасы арқылы стильді қосу -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- FontAwesome иконкалары үшін (батырмадағы күнтізбе белгішесі шығуы үшін) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<header class="header">
+    <a href="/" class="logo" style="text-decoration: none;">
+        RentHub
+    </a>
+
+    <nav class="nav">
+        <a href="/" data-i18n="navHome">Басты бет</a>
+        <a href="/properties.html" data-i18n="navProperties">Пәтерлер</a>
+        <a href="/my-properties.html" data-i18n="navMyProperties">Менің пәтерлерім</a>
+        
+        <!-- Viewing / Booking батырмасы осында қосылды -->
+        <a href="/viewing" class="btn-viewing-nav">
+            <i class="fas fa-calendar-alt"></i> Пәтерді көру
+        </a>
+
+        <a href="#" data-i18n="navAbout">Біз туралы</a>
+
+        <!-- Админ панеліне өту батырмасы -->
+        <a href="/admin" style="
+            background: #0f172a;
+            color: #ffffff;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        ">
+            <i class="fas fa-user-shield"></i> Админ
+        </a>
+
+        <button class="login-btn" onclick="window.location.href='/my-properties.html'" data-i18n="navLogin">Кіру</button>
+        
+        <!-- Тіл таңдау селекторы -->
+        <select id="rentkz-lang-select" onchange="i18n.applyLanguage(this.value)" class="lang-select">
+            <option value="kk">🇰🇿 Қазақша</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+        </select>
+    </nav>
+</header>
+
+<main>
+    <!-- HERO SECTION (БЛОК) -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 data-i18n="heroTitle">Өзіңізге лайықты үйді оңай табыңыз</h1>
+            <p data-i18n="heroSubtitle">Қазақстан бойынша пәтерлерді жалға алыңыз немесе өз үйіңізді жалға беріңіз.</p>
+            
+            <!-- ІЗДЕУ ФОРМАСЫ -->
+            <form action="/properties.html" method="GET" class="search-box">
+                <div class="search-item">
+                    <span>📍</span>
+                    <div>
+                        <small data-i18n="lblCity">Қала</small>
+                        <select name="city">
+                            <option value="" data-i18n="optAllCities">Барлық қалалар</option>
+                            <option value="Алматы">Алматы</option>
+                            <option value="Астана">Астана</option>
+                            <option value="Шымкент">Шымкент</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="search-item">
+                    <span>💰</span>
+                    <div>
+                        <small data-i18n="filterMinPrice">Мин. баға</small>
+                        <input type="number" name="minPrice" placeholder="150000" style="border:none; outline:none; font-weight:bold; width:100px;">
+                    </div>
+                </div>
+
+                <div class="search-item">
+                    <span>💳</span>
+                    <div>
+                        <small data-i18n="filterMaxPrice">Макс. баға</small>
+                        <input type="number" name="maxPrice" placeholder="300000" style="border:none; outline:none; font-weight:bold; width:100px;">
+                    </div>
+                </div>
+
+                <div class="search-item">
+                    <span>🏠</span>
+                    <div>
+                        <small data-i18n="lblRooms">Бөлме</small>
+                        <select name="rooms">
+                            <option value="" data-i18n="optAll">Барлығы</option>
+                            <option value="1">1 бөлме</option>
+                            <option value="2">2 бөлме</option>
+                            <option value="3">3 бөлме</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="search-btn" data-i18n="btnSearch">🔍 Іздеу</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- СОҢҒЫ ПӘТЕРЛЕР СЕКЦИЯСЫ -->
+    <section class="properties">
+        <div class="section-title">
+            <div>
+                <h2 data-i18n="recentTitle">Соңғы пәтерлер</h2>
+                <p data-i18n="recentSubtitle">Жаңа жарияланған ұсыныстар</p>
+            </div>
+            <a href="/properties.html" data-i18n="viewAll">Барлығын көру →</a>
+        </div>
+
+        <div class="cards">
+            <!-- 1-Пәтер -->
+            <div class="card">
+                <div class="image">
+                    <span class="badge">Жаңа</span>
+                    <button class="favorite">♡</button>
+                </div>
+                <div class="card-content">
+                    <h3>2 бөлмелі жайлы пәтер</h3>
+                    <p class="location">📍 Алматы, Бостандық ауданы</p>
+                    <div class="info">
+                        <span>🛋️ 2 бөлме</span>
+                        <span>📐 55 м²</span>
+                    </div>
+                    <div class="price">
+                        250 000 ₸ <small>/ ай</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-Пәтер -->
+            <div class="card">
+                <div class="image image-2">
+                    <button class="favorite">♡</button>
+                </div>
+                <div class="card-content">
+                    <h3>1 бөлмелі жаңа пәтер</h3>
+                    <p class="location">📍 Алматы, Медеу ауданы</p>
+                    <div class="info">
+                        <span>🛋️ 1 бөлме</span>
+                        <span>📐 42 м²</span>
+                    </div>
+                    <div class="price">
+                        180 000 ₸ <small>/ ай</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3-Пәтер -->
+            <div class="card">
+                <div class="image image-3">
+                    <button class="favorite">♡</button>
+                </div>
+                <div class="card-content">
+                    <h3>3 бөлмелі кең пәтер</h3>
+                    <p class="location">📍 Алматы, Алмалы ауданы</p>
+                    <div class="info">
+                        <span>🛋️ 3 бөлме</span>
+                        <span>📐 78 м²</span>
+                    </div>
+                    <div class="price">
+                        320 000 ₸ <small>/ ай</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <a href="/" class="logo" style="color:white; font-size:24px; margin-bottom:10px; text-decoration:none; display:inline-block;">RentHub</a>
+    <p data-i18n="footerText">Пәтерді оңай табыңыз. Үйіңізді оңай жалға беріңіз.</p>
+    <span>© 2026 RentHub</span>
+</footer>
+
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/logo.js"></script>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/notifications.js?v=13"></script>
+</body>
+</html>

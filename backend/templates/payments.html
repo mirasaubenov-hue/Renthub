@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>Renthub — Төлемдер жүйесі</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .payment-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .payment-topbar .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .payment-back-link {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .payment-container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .tx-card {
+            border: 1px solid #ddd; border-radius: 8px; padding: 16px;
+            margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+        .status-Paid { background: #d4edda; color: #155724; }
+        .status-Pending { background: #fff3cd; color: #856404; }
+        .status-Failed { background: #f8d7da; color: #721c24; }
+        .status-Refunded { background: #e2e3e5; color: #383d41; }
+        
+        /* Mock Payment Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: #fff; width: 400px; margin: 15% auto; padding: 20px; border-radius: 8px; text-align: center; }
+        .btn { padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; margin: 4px; }
+        .btn-pay { background: #28a745; color: white; }
+        .btn-fail { background: #dc3545; color: white; }
+        .btn-refund { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <header class="payment-topbar">
+        <a href="/" class="logo">Renthub</a>
+        <a href="/" class="payment-back-link">Басты бетке қайту</a>
+    </header>
+
+    <div class="payment-container">
+        <h2>Төлемдер тарихы (Transactions)</h2>
+        <div id="transactions-list">
+            <!-- JS арқылы жүктеледі -->
+        </div>
+    </div>
+
+    <!-- Mock Payment Gateway Modal -->
+    <div id="mockPaymentModal" class="modal">
+        <div class="modal-content">
+            <h3>Mock Payment Gateway</h3>
+            <p>Төлем коды: <strong id="modalTxCode"></strong></p>
+            <p>Сомасы: <strong id="modalTxAmount"></strong></p>
+            <hr>
+            <p><small>Тестілеу режимі: Төлем нәтижесін таңдаңыз</small></p>
+            <button class="btn btn-pay" onclick="submitMockPayment('success')">✅ Төлем сәтті (Success)</button>
+            <button class="btn btn-fail" onclick="submitMockPayment('failed')">❌ Қателік (Failed)</button>
+            <br><br>
+            <button class="btn" onclick="closeModal()">Жабу</button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/payments.js') }}"></script>
+    <script src="/static/js/logo.js"></script>
+</body>
+</html>

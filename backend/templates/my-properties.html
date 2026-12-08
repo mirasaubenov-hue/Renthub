@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="myPropsPageTitle">Менің пәтерлерім — RentHub</title>
+    <!-- Flask статикалық папкасы арқылы стильді қосу -->
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .management-page {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .management-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .management-header h1 {
+            margin: 0 0 8px;
+        }
+
+        .management-header p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .primary-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .primary-button:hover {
+            background: #1d4ed8;
+        }
+
+        .management-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .management-stat {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .management-stat span {
+            display: block;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .management-stat strong {
+            font-size: 26px;
+        }
+
+        /* Табырлар (Tabs) стилі */
+        .dashboard-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .tab-trigger {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s;
+        }
+
+        .tab-trigger.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Saved Searches & Match Score стильдері */
+        .saved-search-card, .recommendation-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-score-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .match-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0;
+            font-size: 13px;
+        }
+
+        .match-bar {
+            flex: 1;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .match-fill {
+            height: 100%;
+            background: #22c55e;
+            border-radius: 4px;
+        }
+
+        .management-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .management-toolbar input,
+        .management-toolbar select,
+        .property-form input,
+        .property-form select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .management-toolbar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .management-toolbar select {
+            width: auto;
+            min-width: 180px;
+        }
+
+        .management-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .management-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .management-card img {
+            display: block;
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #e5e7eb;
+        }
+
+        .management-card-body {
+            padding: 18px;
+        }
+
+        .management-card h3 {
+            margin: 0 0 8px;
+        }
+
+        .management-price {
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 20px;
+            margin: 12px 0;
+        }
+
+        .management-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .management-actions button {
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: white;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .management-actions .delete-button {
+            color: #dc2626;
+        }
+
+        .property-form {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 28px;
+        }
+
+        .property-form[hidden] {
+            display: none;
+        }
+
+        .property-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .property-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 14px;
+        }
+
+        .property-checkboxes {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .property-checkboxes label {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .secondary-button {
+            padding: 12px 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .management-empty {
+            padding: 35px 15px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            color: #64748b;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="position: fixed; top: 15px; right: 20px; z-index: 9999;">
+        <select id="rentkz-lang-select" onchange="i18n.applyLanguage(this.value)" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e0; background: #ffffff; font-weight: 600; cursor: pointer;">
+            <option value="kk">🇰🇿 Қазақша</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="en">🇬🇧 English</option>
+        </select>
+    </div>
+
+<header>
+    <nav style="padding: 15px 30px; background: white; border-bottom: 1px solid #e5e7eb; display: flex; gap: 20px; align-items: center;">
+        <a href="/" class="logo" data-i18n="navLogo" style="font-weight: bold; text-decoration: none; color: #2563eb; display: inline-flex; align-items: center;">RentHub</a>
+        <a href="/" data-i18n="navHome" style="text-decoration: none; color: #4b5563;">Басты бет</a>
+        <a href="/properties.html" data-i18n="navProperties" style="text-decoration: none; color: #4b5563;">Пәтерлер</a>
+        <a href="/my-properties.html" data-i18n="navMyProperties" style="text-decoration: none; color: #2563eb; font-weight: 600;">Менің пәтерлерім</a>
+    </nav>
+</header>
+
+<main class="management-page">
+
+    <section class="management-header">
+        <div>
+            <h1 data-i18n="myPropsTitle">Менің пәтерлерім</h1>
+            <p data-i18n="myPropsSubtitle">Пәтерлеріңді және іздеулеріңді бір жерден басқар.</p>
+        </div>
+
+        <button type="button" id="addPropertyButton" class="primary-button" data-i18n="btnAddProperty">
+            + Пәтер қосу
+        </button>
+    </section>
+
+    <!-- БАСҚАРУ ТАБТАРЫ (Tabs) -->
+    <div class="dashboard-tabs">
+        <button class="tab-trigger active" onclick="switchDashboardTab('myProps', this)">🏠 Менің жарияланымдарым</button>
+        <button class="tab-trigger" onclick="switchDashboardTab('favorites', this)">❤️ Таңдаулылар</button>
+        <button class="tab-trigger" onclick="switchDashboardTab('savedSearches', this)">🔍 Сақталған іздеулер</button>
+    </div>
+
+    <!-- ТАБ 1: Менің пәтерлерім -->
+    <div id="tab-myProps" class="tab-content active">
+        <section class="management-stats">
+            <div class="management-stat">
+                <span data-i18n="statTotalProps">Барлық пәтер</span>
+                <strong id="totalProperties">0</strong>
+            </div>
+            <div class="management-stat">
+                <span data-i18n="statActiveProps">Белсенді пәтерлер</span>
+                <strong id="activeProperties">0</strong>
+            </div>
+            <div class="management-stat">
+                <span data-i18n="statTotalViews">Жалпы қаралым</span>
+                <strong id="totalViews">0</strong>
+            </div>
+        </section>
+
+        <!-- Пәтер қосу формасы -->
+        <section id="propertyFormSection" class="property-form" hidden>
+            <h2 id="formTitle" data-i18n="formTitleNew">Жаңа пәтер қосу</h2>
+            <form id="propertyForm">
+                <input type="hidden" id="propertyId">
+                <div class="property-form-grid">
+                    <label>Пәтер атауы * <input id="title" required maxlength="255" placeholder="Мысалы: 2 бөлмелі пәтер"></label>
+                    <label>Қала * <input id="city" required maxlength="100" placeholder="Алматы"></label>
+                    <label>Аудан <input id="district" maxlength="100" placeholder="Бостандық"></label>
+                    <label>Бағасы (₸/ай) * <input id="price" type="number" min="1" step="0.01" required></label>
+                    <label>Бөлме саны * <input id="rooms" type="number" min="1" step="1" required></label>
+                    <label>Ауданы (м²) * <input id="area" type="number" min="0.01" step="0.01" required></label>
+                    <label>Сурет URL-і <input id="image" type="url" placeholder="https://example.com/image.jpg"></label>
+                    <label>Күйі
+                        <select id="status">
+                            <option value="Active">Active — Белсенді</option>
+                            <option value="Draft">Draft — Жоба</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="property-checkboxes">
+                    <label><input id="furnished" type="checkbox"> Жиһаз</label>
+                    <label><input id="pets" type="checkbox"> Үй жануарлары</label>
+                    <label><input id="parking" type="checkbox"> Тұрақ</label>
+                    <label><input id="wifi" type="checkbox"> Wi-Fi</label>
+                    <label><input id="balcony" type="checkbox"> Балкон</label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="primary-button" data-i18n="btnSave">Сақтау</button>
+                    <button type="button" id="cancelFormButton" class="secondary-button" data-i18n="btnCancel">Болдырмау</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="management-toolbar">
+            <input id="propertySearch" type="search" placeholder="Пәтер атауы немесе қала бойынша іздеу">
+            <select id="statusFilter">
+                <option value="">Барлық күйлер</option>
+                <option value="Active">Active</option>
+                <option value="Draft">Draft</option>
+            </select>
+        </section>
+
+        <section id="propertyList" class="management-list">
+            <div class="management-empty">Пәтерлер жүктелуде...</div>
+        </section>
+    </div>
+
+    <!-- ТАБ 2: Таңдаулылар (Favorites) -->
+    <div id="tab-favorites" class="tab-content">
+        <h2 style="margin-bottom: 15px;">❤️ Сақталған таңдаулы пәтерлер</h2>
+        <div id="favoritesList" class="management-list">
+            <div class="management-empty">Таңдаулылар тізімі бос.</div>
+        </div>
+    </div>
+
+    <!-- ТАБ 3: Сақталған іздеулер (Saved Searches & Smart Matching) -->
+    <div id="tab-savedSearches" class="tab-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2>🔍 Менің сақталған іздеулерім & Smart Matching</h2>
+            <button onclick="simulateSaveSearch()" class="primary-button" style="padding: 8px 12px; font-size: 13px;">+ Ағымдағы іздеуді сақтау</button>
+        </div>
+        <div id="savedSearchesContainer">
+            <!-- Сақталған іздеулер осында шығады -->
+        </div>
+    </div>
+
+</main>
+
+<!-- JS скрипттер (Flask үшін дұрыс абсолютті жолдар) -->
+<script src="/static/js/my-properties.js"></script>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/logo.js"></script>
+<script>
+    // Табтарды ауыстыру функциясы
+    function switchDashboardTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-trigger').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
+
+        if (tabId === 'savedSearches') renderSavedSearches();
+        if (tabId === 'favorites') renderFavorites();
+    }
+
+    // Мысал ретінде іздеуді сақтау функциясы
+    function simulateSaveSearch() {
+        let searches = JSON.parse(localStorage.getItem('renthub_saved_searches')) || [];
+        searches.push({
+            id: Date.now(),
+            title: "Алматы, 2 бөлме, 150k–250k ₸",
+            city: "Алматы",
+            minPrice: 150000,
+            maxPrice: 250000,
+            rooms: 2,
+            amenities: ["wifi", "parking"]
+        });
+        localStorage.setItem('renthub_saved_searches', JSON.stringify(searches));
+        renderSavedSearches();
+        alert("Іздеу сәтті сақталды!");
+    }
+
+    // Сақталған іздеулерді шығару және Smart Matching есептеу
+    function renderSavedSearches() {
+        const container = document.getElementById('savedSearchesContainer');
+        let searches = JSON.parse(localStorage.getItem('renthub_saved_searches')) || [];
+
+        if (searches.length === 0) {
+            container.innerHTML = `<div class="management-empty">Әзірге сақталған іздеулер жоқ.</div>`;
+            return;
+        }
+
+        container.innerHTML = searches.map(s => `
+            <div class="saved-search-card">
+                <div>
+                    <strong>${s.title}</strong>
+                    <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Фильтрлер: Қала: ${s.city}, Баға: ${s.minPrice}-${s.maxPrice}₸, Бөлме: ${s.rooms}</div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button onclick="runSmartMatch(${s.minPrice}, ${s.maxPrice}, '${s.city}', ${s.rooms})" class="primary-button" style="padding: 6px 12px; font-size: 13px;">Smart Match есептеу</button>
+                    <button onclick="deleteSearch(${s.id})" class="primary-button" style="background: #dc2626; padding: 6px 12px; font-size: 13px;">Өшіру</button>
+                </div>
+            </div>
+            <div id="match-results-${s.id}"></div>
+        `).join('');
+    }
+
+    function deleteSearch(id) {
+        let searches = JSON.parse(localStorage.getItem('renthub_saved_searches')) || [];
+        searches = searches.filter(s => s.id !== id);
+        localStorage.setItem('renthub_saved_searches', JSON.stringify(searches));
+        renderSavedSearches();
+    }
+
+    // Weighted Scoring (Smart Matching) алгоритмі
+    function runSmartMatch(minP, maxP, city, rooms) {
+        let properties = JSON.parse(localStorage.getItem('renthub_properties')) || [
+            { title: "Жайлы 2 бөлмелі пәтер", city: "Алматы", price: 180000, rooms: 2, wifi: true, parking: true },
+            { title: "Кең 3 бөлмелі пәтер", city: "Алматы", price: 300000, rooms: 3, wifi: true, parking: false }
+        ];
+
+        let resultsHTML = properties.map(p => {
+            // Scoring есептеу
+            let score = 0;
+            if (p.price >= minP && p.price <= maxP) score += 40; else score += 20;
+            if (p.city.toLowerCase() === city.toLowerCase()) score += 30;
+            if (p.rooms == rooms) score += 30;
+
+            return `
+                <div class="match-score-box">
+                    <strong>🏠 ${p.title} (${p.price} ₸)</strong>
+                    <div style="float: right; font-weight: bold; color: #16a34a;">Your match: ${score}%</div>
+                    <div class="match-bar-container">
+                        <span style="width: 80px;">Price:</span>
+                        <div class="match-bar"><div class="match-fill" style="width: ${p.price >= minP && p.price <= maxP ? 100 : 60}%;"></div></div>
+                        <span>${p.price >= minP && p.price <= maxP ? '100%' : '60%'}</span>
+                    </div>
+                    <div class="match-bar-container">
+                        <span style="width: 80px;">Location:</span>
+                        <div class="match-bar"><div class="match-fill" style="width: ${p.city === city ? 100 : 0}%;"></div></div>
+                        <span>${p.city === city ? '100%' : '0%'}</span>
+                    </div>
+                    <div class="match-bar-container">
+                        <span style="width: 80px;">Rooms:</span>
+                        <div class="match-bar"><div class="match-fill" style="width: ${p.rooms == rooms ? 100 : 50}%;"></div></div>
+                        <span>${p.rooms == rooms ? '100%' : '50%'}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        event.target.closest('.saved-search-card').nextElementSibling.innerHTML = resultsHTML;
+    }
+
+    function renderFavorites() {
+        // Favorites логикасы
+        const container = document.getElementById('favoritesList');
+        let favs = JSON.parse(localStorage.getItem('renthub_favorites')) || [];
+        if (favs.length === 0) {
+            container.innerHTML = `<div class="management-empty">Таңдаулылар тізімі бос.</div>`;
+        }
+    }
+</script>
+</body>
+</html>
