@@ -1273,5 +1273,14 @@ def internal_error(error):
         return jsonify({'success': False, 'error': 'Internal server error'}), 500
     return render_template('500.html'), 500
 
+
+@app.route('/robots.txt')
+def robots_txt():
+    return app.send_static_file('robots.txt')
+
+@app.route('/sitemap.xml')
+def sitemap_xml():
+    return app.send_static_file('sitemap.xml')
+
 if __name__ == '__main__':
   app.run(debug=True, port=5000, threaded=True)
